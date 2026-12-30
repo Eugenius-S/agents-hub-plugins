@@ -21,6 +21,7 @@ import datetime
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,7 @@ EXCLUDE = "exclude.txt"
 CATEGORY = (("themes", "themes"), ("skills", "skills"), ("process", "tools"), ("page", "interface"))
 ORDER = ("name", "type", "source", "version", "description", "category", "tags", "author", "upstream", "icon", "hubs",
          "added", "rights")
+TILE = re.compile(rb'<svg\b[^>]*\sdata-icon-source="[^"]+"')   # the mark of a tile made by the hub
 CONTRIBUTORS = "CONTRIBUTORS.md"
 README = "README.md"
 AUTHORS = ("<!-- authors: tools/catalog.py contributors -->", "<!-- /authors -->")
@@ -120,15 +122,32 @@ def inspect(state, repo, sha, allow_newer=False):
             "newer": state_api == "newer"}
 
 
+def is_tile(path):
+    """Is the file a tile the hub made (`hub marketplace icon`): an svg whose root says which glyph it wears? Read here,
+    not through core.pluginicon: a core older than the tiles has no such module."""
+    if not path.lower().endswith(".svg"):
+        return False
+    try:
+        with open(path, "rb") as f:
+            return bool(TILE.search(f.read(4096)))
+    except OSError:
+        return False
+
+
 def icon(folder, name, info):
-    """Copy the plugin icon into icons/ (the page never goes to an author's server) -> relative path or None."""
+    """Copy the plugin icon into icons/ (the page never goes to an author's server) -> relative path or None. A tile the
+    catalog already has stays until the plugin ships a tile of its own: an older picture, no icon or a file that cannot
+    be taken does not replace it."""
+    kept = f"icons/{name}.svg"
     rel = info["man"].get("icon")
-    if not rel:
-        return None
-    src = os.path.join(info["root"], *rel.split("/"))
-    ext = os.path.splitext(rel)[1].lower()
+    src = os.path.join(info["root"], *rel.split("/")) if rel else ""
     if os.path.islink(src) or not os.path.isfile(src) or os.path.getsize(src) > market.ICON_MAX:
+        src = ""
+    if is_tile(os.path.join(folder, *kept.split("/"))) and not is_tile(src):
+        return kept
+    if not src:
         return None
+    ext = os.path.splitext(rel)[1].lower()
     os.makedirs(os.path.join(folder, "icons"), exist_ok=True)
     for old in os.listdir(os.path.join(folder, "icons")):
         if os.path.splitext(old)[0] == name and os.path.splitext(old)[1].lower() != ext:

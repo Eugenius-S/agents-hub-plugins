@@ -92,6 +92,97 @@ class AddTest(unittest.TestCase):
                           {"github": "acme/hub-plugin-maps", "sha": "b" * 40}))   # the author's pin is what the copy holds
 
 
+TILE = b'<svg data-icon-source="icons8:some-style/abc" xmlns="http://www.w3.org/2000/svg"/>\n'
+NEW_TILE = b'<svg data-icon-source="icons8:some-style/xyz" xmlns="http://www.w3.org/2000/svg"/>\n'
+PLAIN = b'<svg xmlns="http://www.w3.org/2000/svg"/>\n'
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+class TileTest(unittest.TestCase):
+    """A tile the catalog already has is not replaced by what the author ships, unless that is a tile too."""
+
+    def setUp(self):
+        self.cat, self.repo = (tempfile.mkdtemp(prefix="catalog-test-") for _ in range(2))
+        for folder in (self.cat, self.repo):
+            self.addCleanup(shutil.rmtree, folder, True)
+
+    def put(self, folder, rel, data):
+        path = os.path.join(folder, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+
+    def icons(self):
+        """{file name: bytes} of the catalog's icons/."""
+        folder, out = os.path.join(self.cat, "icons"), {}
+        for name in os.listdir(folder) if os.path.isdir(folder) else []:
+            with open(os.path.join(folder, name), "rb") as f:
+                out[name] = f.read()
+        return out
+
+    def info(self, rel):
+        return {"root": self.repo, "rights": {"page": True}, "pairs": [], "newer": False,
+                "man": man(name="x", icon=rel)}
+
+    def made(self, rel):
+        return catalog.entry(self.cat, "a/hub-plugin-x", "b" * 40, self.info(rel))
+
+    def assert_kept(self, rel):
+        self.assertEqual(self.made(rel).get("icon"), "icons/x.svg")
+        self.assertEqual(self.icons(), {"x.svg": TILE})
+
+    def test_the_authors_old_svg_does_not_replace_the_tile(self):
+        self.put(self.cat, "icons/x.svg", TILE)
+        self.put(self.repo, "icon.svg", PLAIN)
+        self.assert_kept("icon.svg")
+
+    def test_the_authors_png_does_not_replace_the_tile_nor_sit_next_to_it(self):
+        self.put(self.cat, "icons/x.svg", TILE)
+        self.put(self.repo, "icon.png", PNG)
+        self.assert_kept("icon.png")
+
+    def test_the_tile_stays_when_the_plugin_has_no_icon(self):
+        self.put(self.cat, "icons/x.svg", TILE)
+        self.assert_kept(None)
+
+    def test_the_tile_stays_when_the_authors_file_cannot_be_taken(self):
+        self.put(self.cat, "icons/x.svg", TILE)
+        self.assert_kept("gone.svg")
+        self.put(self.repo, "big.svg", NEW_TILE + b" " * catalog.market.ICON_MAX)
+        self.assert_kept("big.svg")
+
+    def test_the_authors_own_tile_is_taken(self):
+        self.put(self.cat, "icons/x.svg", TILE)
+        self.put(self.repo, "icon.svg", NEW_TILE)
+        self.assertEqual(self.made("icon.svg")["icon"], "icons/x.svg")
+        self.assertEqual(self.icons(), {"x.svg": NEW_TILE})
+
+    def test_without_a_tile_the_authors_icon_is_taken_as_before(self):
+        self.put(self.cat, "icons/x.svg", PLAIN)
+        self.put(self.repo, "icon.png", PNG)
+        self.assertEqual(self.made("icon.png")["icon"], "icons/x.png")
+        self.assertEqual(self.icons(), {"x.png": PNG})
+        self.assertNotIn("icon", self.made(None))
+        self.assertNotIn("icon", self.made("gone.svg"))
+
+    def test_init_and_add_keep_the_tile(self):
+        self.put(self.cat, "icons/x.svg", TILE)
+        self.put(self.repo, "icon.png", PNG)
+        info, written = self.info("icon.png"), []
+        old = {"name": "x", "icon": "icons/x.svg", "source": {"github": "a/hub-plugin-x", "sha": "a" * 40}}
+        trusted = os.path.join(self.repo, "trusted.json")
+        with open(trusted, "w", encoding="utf-8") as f:
+            f.write('{"plugins": [{"repo": "a/hub-plugin-x"}]}')
+        stubs = {"ROOT": self.cat, "excluded": lambda: set(), "head": lambda repo: "b" * 40,
+                 "inspect": lambda *a, **k: info, "load": lambda: {"name": "agents-hub", "plugins": [dict(old)]},
+                 "write": lambda data: written.append(data["plugins"][-1])}
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.multiple(catalog, **stubs):
+            catalog.init(mock.Mock(trusted=trusted, owner_url="", hub=""))
+            catalog.add(mock.Mock(repo="a/hub-plugin-x", sha=None, upstream=None, upstream_sha=None))
+        self.assertEqual([e.get("icon") for e in written], ["icons/x.svg"] * 2)
+        self.assertEqual(self.icons(), {"x.svg": TILE})
+
+
 def git(cwd, *args):
     return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True,
                           capture_output=True, text=True).stdout.strip()
@@ -232,6 +323,21 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(code, catalog.STOPPED, out)
         self.assertIn("--resume", out)
         self.assertEqual(git(clone, "show", "HEAD:extra.js"), 'const t = "Hello";')
+
+    def test_sync_keeps_the_tile_the_catalog_has(self):
+        os.makedirs(os.path.join(self.cat, "icons"))
+        tile = os.path.join(self.cat, "icons", "maps.svg")
+        with open(tile, "wb") as f:
+            f.write(TILE)
+        self.entry()["icon"] = "icons/maps.svg"
+        self.commit(self.author, {"hub-plugin.json": json.dumps({**self.MAN, "version": "1.1.0", "icon": "icon.png"}),
+                                  "icon.png": "the author's picture"}, "an icon of the author's own")
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.entry()["version"], self.entry()["icon"]), ("1.1.0", "icons/maps.svg"))
+        self.assertEqual(os.listdir(os.path.join(self.cat, "icons")), ["maps.svg"])
+        with open(tile, "rb") as f:
+            self.assertEqual(f.read(), TILE)
 
     def test_accept_is_only_for_one_plugin_that_stopped(self):
         code, out = self.sync("--accept")
