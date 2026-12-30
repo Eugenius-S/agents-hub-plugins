@@ -506,7 +506,7 @@
     "github": "Eugenius-S/hub-plugin-quiet-unread",
     "sha": "6bc07791da9cf984b4c6628f5ff4b7f11b471b3e"
    },
-   "icon": "icons/quiet-unread.png",
+   "icon": "icons/quiet-unread.svg",
    "hubs": 3,
    "added": "2026-10-16",
    "rights": {
