@@ -74,6 +74,7 @@
     "github": "tolaysha/hub-plugin-copy-on-select",
     "sha": "a5b045339bb831083a021ad03323c4e5395c6453"
    },
+   "icon": "icons/copy-on-select.svg",
    "hubs": 4,
    "added": "2026-10-03",
    "rights": {
@@ -275,7 +276,7 @@
     "github": "ManyLattice/hub-plugin-ios-themes",
     "sha": "37a69596d67fe3544732e9ba554bbd16ba9c0fd3"
    },
-   "icon": "icons/ios-themes.png",
+   "icon": "icons/ios-themes.svg",
    "hubs": 4,
    "added": "2026-10-06",
    "rights": {
@@ -302,7 +303,7 @@
     "github": "GreatMedivack/hub-plugin-jira-board",
     "sha": "ec21c50d2acb0a80e54366681ca025831df47da6"
    },
-   "icon": "icons/jira-board.png",
+   "icon": "icons/jira-board.svg",
    "hubs": 4,
    "added": "2026-10-06",
    "rights": {
@@ -430,7 +431,7 @@
     "github": "ManyLattice/hub-plugin-petdex",
     "sha": "49c2cd13bb602f1992547812bbb52dd5f0cbd152"
    },
-   "icon": "icons/petdex.png",
+   "icon": "icons/petdex.svg",
    "hubs": 1,
    "added": "2026-10-07",
    "rights": {
@@ -531,7 +532,7 @@
     "github": "ManyLattice/hub-plugin-ram",
     "sha": "eed07d67d65720fc7173f10f1b1c6a38a61ddb14"
    },
-   "icon": "icons/ram.png",
+   "icon": "icons/ram.svg",
    "hubs": 2,
    "added": "2026-10-07",
    "rights": {
@@ -557,7 +558,7 @@
     "github": "GreatMedivack/hub-plugin-recent-first",
     "sha": "cb55aec043237f006583b3feba2b9ae793fa9fd7"
    },
-   "icon": "icons/recent-first.png",
+   "icon": "icons/recent-first.svg",
    "hubs": 2,
    "added": "2026-10-07",
    "rights": {
@@ -685,7 +686,7 @@
     "github": "GreatMedivack/hub-plugin-unix-terminal",
     "sha": "81a226615814b0384adf5b5ed3da3aa930cf9db3"
    },
-   "icon": "icons/unix-terminal.png",
+   "icon": "icons/unix-terminal.svg",
    "hubs": 6,
    "added": "2026-10-05",
    "rights": {
@@ -736,7 +737,7 @@
     "github": "ManyLattice/hub-plugin-whip",
     "sha": "cb8b314494768730fc9067476d37313e67aecc70"
    },
-   "icon": "icons/whip.png",
+   "icon": "icons/whip.svg",
    "hubs": 1,
    "added": "2026-10-06",
    "rights": {
@@ -785,7 +786,7 @@
     "github": "GreatMedivack/hub-plugin-write-lamp",
     "sha": "0e01ffbe1db6f3fc011a4cc7bc87197bc81a4c3f"
    },
-   "icon": "icons/write-lamp.png",
+   "icon": "icons/write-lamp.svg",
    "hubs": 1,
    "added": "2026-10-07",
    "rights": {
