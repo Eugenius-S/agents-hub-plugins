@@ -24,7 +24,7 @@
     "github": "Eugenius-S/hub-plugin-chat-images",
     "sha": "955a8f3c32c178ebf96c1831438df1fdfcd4b85c"
    },
-   "icon": "icons/chat-images.png",
+   "icon": "icons/chat-images.svg",
    "hubs": 3,
    "added": "2026-10-12",
    "rights": {
@@ -49,7 +49,7 @@
     "github": "Eugenius-S/hub-plugin-choice-images",
     "sha": "e3cd7ed9c5555bc7f13347180a45ffa4e1ec139f"
    },
-   "icon": "icons/choice-images.png",
+   "icon": "icons/choice-images.svg",
    "hubs": 2,
    "added": "2026-10-14",
    "rights": {
@@ -123,7 +123,7 @@
     "github": "Eugenius-S/hub-plugin-direction-icons",
     "sha": "ce5c4aad063effe21d21ddbc814a960252566a7e"
    },
-   "icon": "icons/direction-icons.png",
+   "icon": "icons/direction-icons.svg",
    "hubs": 2,
    "added": "2026-10-07",
    "rights": {
@@ -148,7 +148,7 @@
     "github": "Eugenius-S/hub-plugin-gpt-image",
     "sha": "fdaf5eb216bf4f2e9266057993b641df9f49d36c"
    },
-   "icon": "icons/gpt-image.png",
+   "icon": "icons/gpt-image.svg",
    "hubs": 2,
    "added": "2026-10-07",
    "rights": {
@@ -198,7 +198,7 @@
     "github": "Eugenius-S/hub-plugin-hide-sidebar",
     "sha": "b988a5d7caa6be9869af29478794087ed967a185"
    },
-   "icon": "icons/hide-sidebar.png",
+   "icon": "icons/hide-sidebar.svg",
    "hubs": 2,
    "added": "2026-10-20",
    "rights": {
@@ -354,7 +354,7 @@
     "github": "Eugenius-S/hub-plugin-mascots",
     "sha": "be3dec61a72a58a2f9fd35548cd6ddc326fa62ae"
    },
-   "icon": "icons/mascots.png",
+   "icon": "icons/mascots.svg",
    "hubs": 2,
    "added": "2026-10-07",
    "rights": {
@@ -457,7 +457,7 @@
     "github": "Eugenius-S/hub-plugin-pin-directions",
     "sha": "8b281a31e711deacd84eed601f9bd0d23edd7469"
    },
-   "icon": "icons/pin-directions.png",
+   "icon": "icons/pin-directions.svg",
    "hubs": 2,
    "added": "2026-10-07",
    "rights": {
@@ -583,7 +583,7 @@
     "github": "Eugenius-S/hub-plugin-reveal-links",
     "sha": "956966116e05a4da35c6e237b39178f966149b18"
    },
-   "icon": "icons/reveal-links.png",
+   "icon": "icons/reveal-links.svg",
    "hubs": 2,
    "added": "2026-10-09",
    "rights": {
